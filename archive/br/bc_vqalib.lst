@@ -1,0 +1,16 @@
+-+"build\asserts.obj" &
+-+"build\ahandle.obj" &
+-+"build\astream.obj" &
+-+"build\vqa.obj" &
+-+"build\audio.obj" &
+-+"build\buffer_.obj" &
+-+"build\config.obj" &
+-+"build\drawer.obj" &
+-+"build\dstream.obj" &
+-+"build\loader.obj" &
+-+"build\task.obj" &
+-+"build\timer.obj" &
+-+"build\unvq_asm.obj" &
+-+"build\unvqtblc.obj" &
+-+"build\unvqtbli.obj" &
+-+"build\unvq.obj"
