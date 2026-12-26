@@ -45,7 +45,7 @@ The C++ is built with Visual C++ 6.0 and the assembly with MASM. The Lands of Lo
 ## Contributing
 
 Fork the repository and open a pull request against `main`. All four games use this source, so every function that matched should still match in each of
-them: build and compare all four before and after your change. [Decomp_Rules](https://github.com/OpenTS-Developers/Decomp_Rules) has the method.
+them. Build and compare the published games before and after your change. [Decomp_Rules](https://github.com/OpenTS-Developers/Decomp_Rules) has the method.
 
 ## Acknowledgments
 
