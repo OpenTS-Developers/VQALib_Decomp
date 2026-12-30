@@ -176,6 +176,12 @@
 #define LOADER_BOOL_FLAGS             (VQALIB_BUILD == VQALIB_BUILD_TS117)
 
 /*
+** Only in Tiberian Sun 1.17 and 1.17a.
+*/
+// The release build prints the debug text of VQA_Play too.
+#define RELEASE_DEBUG_TEXT            (TS_PATCH == 117)
+
+/*
 ** New in Red Alert 2.
 */
 // VQA_GetMovieTime reads the time of the movie for the game.
@@ -195,5 +201,53 @@
 // Starved audio plays the buffer of silence. Dune 2000 1.06 has that buffer too, but repeats the last block instead.
 #define STARVED_AUDIO_SILENCE         ((VQALIB_BUILD >= VQALIB_BUILD_LOLGDX) \
 		&& (VQALIB_BUILD != VQALIB_BUILD_D2K106))
+
+/*
+** The version text of each release. vqaplayp.h has the version and the date and time of the compilation for a release without a row here.
+*/
+#if(VQALIB_BUILD < VQALIB_BUILD_D2K103)
+#define VQA_VERSION "4.2"
+#endif
+
+// The date in the version tag of each release. VQA_ID_DATE is the one of task.cpp, where that was compiled at another time.
+#if(VQALIB_BUILD == VQALIB_BUILD_LOLG)
+#define VQA_DATE    "Jun 24 1997 14:39:58"
+#elif(VQALIB_BUILD == VQALIB_BUILD_LOLGDX)
+#define VQA_DATE    "Sep 05 1997 13:14:31"
+#elif(VQALIB_BUILD == VQALIB_BUILD_BR)
+#define VQA_DATE    "Oct 31 1997 14:56:40"
+#elif DUNE_PATCH == 106
+#define VQA_DATE    "Nov 17 1998 10:45:08"
+#elif TS_PATCH == 108
+#define VQA_DATE    "Jul 19 1999 11:27:50"
+#elif TS_PATCH == 113
+#define VQA_DATE    "Sep  1 1999 12:31:37"
+#define VQA_ID_DATE "Sep  1 1999 12:31:36"
+#elif TS_PATCH == 115
+#define VQA_DATE    "Nov 30 1999 12:19:26"
+#define VQA_ID_DATE "Nov 30 1999 12:19:25"
+#elif TS_PATCH == 117
+#define VQA_DATE    "Oct 27 1999 01:33:06"
+#define VQA_ID_DATE "Oct 27 1999 11:45:24"
+#elif TS_PATCH == 200
+#define VQA_DATE    "Jan 24 2000 18:38:27"
+#elif TS_PATCH == 202
+#define VQA_DATE    "Feb 22 2000 10:42:48"
+#define VQA_ID_DATE "Feb 22 2000 10:42:47"
+#elif TS_PATCH == 203
+#define VQA_DATE    "Nov 12 1999 13:58:22"
+#elif RA2_PATCH == 1000
+#define VQA_DATE    "Sep 29 2000 16:56:29"
+#define VQA_ID_DATE "Sep 29 2000 16:56:25"
+#elif RA2_PATCH == 1005
+#define VQA_DATE    "Jun  1 2001 18:48:47"
+#define VQA_ID_DATE "Jun  1 2001 18:48:46"
+#elif RA2_PATCH == 1006
+#define VQA_DATE    "Jun  6 2001 16:25:28"
+#elif YR_PATCH == 1000
+#define VQA_DATE    "Aug 22 2001 19:11:41"
+#elif YR_PATCH == 1001
+#define VQA_DATE    "Oct 30 2001 17:30:47"
+#endif
 
 #endif /* VQAPLAY_HH */

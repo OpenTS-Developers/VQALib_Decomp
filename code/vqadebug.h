@@ -10,8 +10,7 @@
 #ifndef VQADEBUG_H
 #define VQADEBUG_H
 
-// Tiberian Sun 1.17 and 1.17a print the debug text in the release build too.
-#if defined(_DEBUG) || TS_PATCH == 117
+#if defined(_DEBUG) || RELEASE_DEBUG_TEXT
 #define _DEBUG_PRINT
 #endif
 
