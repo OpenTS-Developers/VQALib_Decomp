@@ -76,7 +76,7 @@ static VQAConfig _defaultconfig = {
 
 	-1,
 
-#if(VQALIB_BUILD == VQALIB_BUILD_TS)
+#if(LOADER_BOOL_FLAGS)
 	0x00FF00FF,
 #else
 	0x7FFF7FFF,

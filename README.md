@@ -15,17 +15,18 @@ This is not an original Westwood Studios or Electronic Arts source release, and 
 
 ## Variants
 
-A preprocessor symbol selects the version:
+A preprocessor symbol selects the version. The number is the release without the point, 203 for Tiberian Sun 2.03. There is no default.
 
 | Symbol | Version |
 |---|---|
-| none | Tiberian Sun |
-| `VQA_RA2` | Red Alert 2; Yuri's Revenge adds `VQA_YR` |
-| `D2K` | Dune 2000 |
+| `DUNE_PATCH` | Dune 2000: 102, 103, 106 |
+| `TS_PATCH` | Tiberian Sun: 108, 113, 115, 117, 200, 202, 203 |
+| `RA2_PATCH` | Red Alert 2: 1000, 1005, 1006 |
+| `YR_PATCH` | Yuri's Revenge: 1000, 1001 |
 | `LOLG`, `BR` | Lands of Lore and Blade Runner, built by the scripts in `archive/` |
 | `LOLGDX` | with `LOLG`: the DirectX version of Lands of Lore |
 
-`code/vqaplay.hh` turns the symbol into the build date of that version and derives the feature switches from it. Each switch is described there.
+`code/vqaplay.hh` turns the symbol into the build date of that version of the library and derives the feature switches from it. Each switch is described there.
 
 `code/asserts.cpp` checks the structure sizes of each variant at compile time. It is not part of any game's build.
 

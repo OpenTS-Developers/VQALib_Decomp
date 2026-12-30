@@ -10,39 +10,54 @@
 #ifndef VQAPLAY_HH
 #define VQAPLAY_HH
 
-// These gate the version differences of the library. VQALIB_BUILD is the build date in the version text of each game, and it sets all of them at once. The
-// version number alone cannot: both programs of Lands of Lore and Blade Runner say 4.2.
+// These gate the version differences of the library. VQALIB_BUILD orders the builds whose code differs, by the date in the version text of the first game
+// release that has them, and it sets all the gates at once. The version number alone cannot: both programs of Lands of Lore and Blade Runner say 4.2.
 //
-//                 Version  Build date
-// Lands of Lore   4.2      Jun 24 1997 14:39:58
-//   (DirectX)     4.2      Sep 05 1997 13:14:31
-// Blade Runner    4.2      Oct 31 1997 14:56:40
-// Dune 2000       5.0      Nov 17 1998 10:45:08
-// Tiberian Sun    5.0      Nov 12 1999 13:58:22
-// Red Alert 2     5.0      Jun  6 2001 16:25:28
-// Yuri's Revenge  5.0      Oct 30 2001 17:30:47
+//                                Version  Build date
+// Lands of Lore                  4.2      Jun 24 1997 14:39:58
+//   DirectX                      4.2      Sep 05 1997 13:14:31
+// Blade Runner                   4.2      Oct 31 1997 14:56:40
+// Dune 2000 1.02 and 1.03        unknown  unknown: no text is left. The patch 1.03 is of Oct 26 1998.
+// Dune 2000 1.06                 5.0      Nov 17 1998 10:45:08
+// Tiberian Sun 1.08 to 1.15c     5.0      Jul 19 1999 11:27:50 (1.08)
+// Tiberian Sun 1.17 to 2.03      5.0      Oct 27 1999 01:33:06 (1.17)
+// Red Alert 2                    5.0      Sep 29 2000 16:56:29 (1.000)
+// Yuri's Revenge                 5.0      Aug 22 2001 19:11:41 (1.000)
 #define VQALIB_BUILD_LOLG   19970624
 #define VQALIB_BUILD_LOLGDX 19970905
 #define VQALIB_BUILD_BR     19971031
-#define VQALIB_BUILD_D2K    19981117
-#define VQALIB_BUILD_TS     19991112
-#define VQALIB_BUILD_RA2    20010606
-#define VQALIB_BUILD_YR     20011030
+#define VQALIB_BUILD_D2K103 19981026
+#define VQALIB_BUILD_D2K106 19981117
+#define VQALIB_BUILD_TS108  19990719
+#define VQALIB_BUILD_TS117  19991027
+#define VQALIB_BUILD_RA2    20000929
+#define VQALIB_BUILD_YR     20010822
 
+// The build of a game names its release, 203 for Tiberian Sun 2.03. No release of the older games is built, so they have only a name.
 #if(LOLGDX)
 #define VQALIB_BUILD VQALIB_BUILD_LOLGDX
 #elif(LOLG)
 #define VQALIB_BUILD VQALIB_BUILD_LOLG
 #elif(BR)
 #define VQALIB_BUILD VQALIB_BUILD_BR
-#elif(D2K)
-#define VQALIB_BUILD VQALIB_BUILD_D2K
-#elif defined(VQA_YR)
-#define VQALIB_BUILD VQALIB_BUILD_YR
-#elif defined(VQA_RA2)
-#define VQALIB_BUILD VQALIB_BUILD_RA2
+#elif defined(DUNE_PATCH)
+#if DUNE_PATCH <= 103
+#define VQALIB_BUILD VQALIB_BUILD_D2K103
 #else
-#define VQALIB_BUILD VQALIB_BUILD_TS
+#define VQALIB_BUILD VQALIB_BUILD_D2K106
+#endif
+#elif defined(TS_PATCH)
+#if TS_PATCH <= 115
+#define VQALIB_BUILD VQALIB_BUILD_TS108
+#else
+#define VQALIB_BUILD VQALIB_BUILD_TS117
+#endif
+#elif defined(RA2_PATCH)
+#define VQALIB_BUILD VQALIB_BUILD_RA2
+#elif defined(YR_PATCH)
+#define VQALIB_BUILD VQALIB_BUILD_YR
+#else
+#error Define the release of the game, such as TS_PATCH=203.
 #endif
 
 /*
@@ -96,43 +111,69 @@
 */
 // Calls DPMI lock functions.
 #define USE_DPMI_LOCKS                (VQALIB_BUILD < VQALIB_BUILD_BR)
-// VQA_Open passes the handle, which is not set yet, to the memory handler when it allocates that handle; later it passes NULL.
-#define OPEN_ALLOC_PASSES_HANDLE      (VQALIB_BUILD < VQALIB_BUILD_BR)
 
 /*
-** New in Dune 2000.
+** New in Dune 2000 1.06.
 */
 // Compressed data has spare bytes after it, one set to 0x80 before file version 3. Codebooks and pointers always get a separate buffer to unpack into, and
 // MaxFramesize counts units of 256 bytes from version 3 on.
-#define BUFFER_SPARE_BYTES            (VQALIB_BUILD >= VQALIB_BUILD_D2K)
+#define BUFFER_SPARE_BYTES            (VQALIB_BUILD >= VQALIB_BUILD_D2K106)
 // The ADPCM state is only the predictors of two channels, and SN2J chunks set both.
-#define ADPCM_STEREO                  (VQALIB_BUILD >= VQALIB_BUILD_D2K)
+#define ADPCM_STEREO                  (VQALIB_BUILD >= VQALIB_BUILD_D2K106)
 // VQA_Set_DrawBuffer keeps the old buffer when the new one is NULL.
-#define SET_DRAWBUFFER_NULL_TEST      (VQALIB_BUILD >= VQALIB_BUILD_D2K)
+#define SET_DRAWBUFFER_NULL_TEST      (VQALIB_BUILD >= VQALIB_BUILD_D2K106)
 // Locals are set where they are declared or before the first use, and AllocBuffers tests its nodes for NULL.
-#define INIT_LOCALS                   (VQALIB_BUILD >= VQALIB_BUILD_D2K)
+#define INIT_LOCALS                   (VQALIB_BUILD >= VQALIB_BUILD_D2K106)
 // VQA_Close also tests the header audio flags before stopping audio.
-#define CLOSE_AUDIO_HEADER_TEST       (VQALIB_BUILD >= VQALIB_BUILD_D2K)
+#define CLOSE_AUDIO_HEADER_TEST       (VQALIB_BUILD >= VQALIB_BUILD_D2K106)
 // VQA_LoadLoop passes 1 rather than 0 to VQA_ReloadPalette.
-#define LOAD_LOOP_RELOAD_PAL_ARG      (VQALIB_BUILD >= VQALIB_BUILD_D2K)
-// 4x2 blocks have decoders for the 16-bit color mode 4.
-#define BLOCK_4X2_HICOLOR             (VQALIB_BUILD >= VQALIB_BUILD_D2K)
+#define LOAD_LOOP_RELOAD_PAL_ARG      (VQALIB_BUILD >= VQALIB_BUILD_D2K106)
 
 /*
-** Only in Lands of Lore and Blade Runner.
+** New in Dune 2000 1.02.
+*/
+// 4x2 blocks have decoders for the 16-bit color mode 4.
+#define BLOCK_4X2_HICOLOR             (VQALIB_BUILD >= VQALIB_BUILD_D2K103)
+
+/*
+** Gone in Dune 2000: the audio types in 1.02, the rest in 1.06.
 */
 // The library uses the VGA registers: the page flips call SetPalette, and VQA_Open tests for the vertical blank bit.
-#define USE_VGA                       (VQALIB_BUILD < VQALIB_BUILD_D2K)
+#define USE_VGA                       (VQALIB_BUILD < VQALIB_BUILD_D2K106)
 // Flags are int and VQAAudio::IsLoaded is short, before the change to bool; some parameters and locals have the other signedness or size.
-#define OLDER_TYPES                   (VQALIB_BUILD < VQALIB_BUILD_D2K)
+#define OLDER_TYPES                   (VQALIB_BUILD < VQALIB_BUILD_D2K106)
+// The audio code has the older types too.
+#define OLDER_AUDIO_TYPES             (VQALIB_BUILD < VQALIB_BUILD_D2K103)
+
+/*
+** Only in Dune 2000 1.02 and 1.03.
+*/
+// The private handle and the loop and palette information are packed.
+#define PACK_HANDLE                   (VQALIB_BUILD == VQALIB_BUILD_D2K103)
+// The ADPCM functions still have the names of the HMI SOS library, and the index is a full int.
+#define SOS_LIBRARY_NAMES             (VQALIB_BUILD == VQALIB_BUILD_D2K103)
+// In the 16-bit color mode 4 the short repeat command sets the codebook index itself, not the code that it shares with the long one.
+#define SHORT_REPEAT_SETS_INDEX       (VQALIB_BUILD == VQALIB_BUILD_D2K103)
+
+/*
+** In Lands of Lore and Dune 2000 1.02 and 1.03, not in Blade Runner.
+*/
+// VQA_Open passes the handle, which is not set yet, to the memory handler when it allocates that handle; later it passes NULL.
+#define OPEN_ALLOC_PASSES_HANDLE      ((VQALIB_BUILD < VQALIB_BUILD_BR) || (VQALIB_BUILD == VQALIB_BUILD_D2K103))
 
 /*
 ** New in Tiberian Sun.
 */
 // VQAHandleP keeps the version of the VQA header.
-#define STORE_HEADER_VERSION          (VQALIB_BUILD >= VQALIB_BUILD_TS)
+#define STORE_HEADER_VERSION          (VQALIB_BUILD >= VQALIB_BUILD_TS108)
 // The audio callback loads a block only when its size is positive, not whenever it is nonzero.
-#define AUDIO_LOAD_SIZE_POSITIVE      (VQALIB_BUILD >= VQALIB_BUILD_TS)
+#define AUDIO_LOAD_SIZE_POSITIVE      (VQALIB_BUILD >= VQALIB_BUILD_TS108)
+
+/*
+** Only in Tiberian Sun from 1.17 on. Red Alert 2 has the older forms again.
+*/
+// The flags of the frame loader are bool, not int, and the default configuration has another volume.
+#define LOADER_BOOL_FLAGS             (VQALIB_BUILD == VQALIB_BUILD_TS117)
 
 /*
 ** New in Red Alert 2.
@@ -144,15 +185,15 @@
 ** Gone in Tiberian Sun.
 */
 // VQAConfig has one more member at the end.
-#define PAD_CONFIG_STRUCT             (VQALIB_BUILD < VQALIB_BUILD_TS)
+#define PAD_CONFIG_STRUCT             (VQALIB_BUILD < VQALIB_BUILD_TS108)
 // VQAConfig has the VBIBit member, and VQA_Open sets it.
-#define CONFIG_VBIBIT                 (VQALIB_BUILD < VQALIB_BUILD_TS)
+#define CONFIG_VBIBIT                 (VQALIB_BUILD < VQALIB_BUILD_TS108)
 
 /*
 ** A choice of each game, not of the date.
 */
-// Starved audio plays the buffer of silence. Dune 2000 has that buffer too, but repeats the last block instead.
+// Starved audio plays the buffer of silence. Dune 2000 1.06 has that buffer too, but repeats the last block instead.
 #define STARVED_AUDIO_SILENCE         ((VQALIB_BUILD >= VQALIB_BUILD_LOLGDX) \
-		&& (VQALIB_BUILD != VQALIB_BUILD_D2K))
+		&& (VQALIB_BUILD != VQALIB_BUILD_D2K106))
 
 #endif /* VQAPLAY_HH */

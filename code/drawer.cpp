@@ -406,7 +406,7 @@ static long VQA_ComputeDesiredFrame(VQAHandleP *vqap, VQAConfig *config,
 	long      result;
 	long      loop_end;
 	int       t;
-	bool      crossed_loop;
+	VQABool   crossed_loop;
 
 	header = &vqap->Header;
 

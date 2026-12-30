@@ -92,7 +92,7 @@ MEMBER_OFFSET_ASSERT(VQAHandleP, CodebookInfo, CBINFO_OFFSET);
 
 MEMBER_OFFSET_ASSERT(VQAHandleP, CodebookInfo, CBINFO_OFFSET);
 
-#elif(BR)
+#elif(VQALIB_BUILD == VQALIB_BUILD_BR)
 
 #define BOOL_SIZE        0x1
 #define CONFIG_SIZE      0x90
@@ -103,7 +103,7 @@ MEMBER_OFFSET_ASSERT(VQAHandleP, CodebookInfo, CBINFO_OFFSET);
 #define HANDLEP_SIZE     0x80A
 #define VQACLASS_SIZE    0x0
 
-#elif(D2K)
+#elif(VQALIB_BUILD == VQALIB_BUILD_D2K106)
 
 #define BOOL_SIZE        0x1
 #define CONFIG_SIZE      0x90

@@ -19,6 +19,9 @@ VQABLOCK_4X2	EQU	1
 VQABLOCK_4X4	EQU	1
 
 .CODE
+IFDEF ??version
+	LOCALS	??	; TASM only.
+ENDIF
 
 	IF	VQABLOCK_4X2
 
@@ -27,7 +30,7 @@ VQABLOCK_4X4	EQU	1
 	; TS: 0x006B3150
 	; RA2: 0x0077FF50
 	; YR: 0x007C6D40
-	UnVQ_4x2 PROC C USES ebx ecx edx esi edi \
+	UnVQ_4x2 PROC C USES ebx ecx edx esi edi, \
 	\
 	codebook:DWORD, \
 	pointers:DWORD, \
@@ -128,7 +131,7 @@ VQABLOCK_4X4	EQU	1
 	; TS: 0x006B31E6
 	; RA2: 0x0077FFE6
 	; YR: 0x007C6DD6
-	UnVQ_4x4 PROC C USES ebx ecx edx esi edi \
+	UnVQ_4x4 PROC C USES ebx ecx edx esi edi, \
 	\
 	codebook:DWORD, \
 	pointers:DWORD, \
@@ -292,7 +295,7 @@ VQABLOCK_4X4	EQU	1
 	; TS: 0x006B32A4
 	; RA2: 0x007800A4
 	; YR: 0x007C6E94
-	UnVQ_4x4_HALF PROC C USES ebx ecx edx esi edi \
+	UnVQ_4x4_HALF PROC C USES ebx ecx edx esi edi, \
 	\
 	codebook:DWORD, \
 	pointers:DWORD, \
@@ -418,7 +421,7 @@ VQABLOCK_4X4	EQU	1
 	; TS: 0x006B333E
 	; RA2: 0x0078013E
 	; YR: 0x007C6F2E
-	UnVQ_4x2_HALF PROC C USES ebx ecx edx esi edi \
+	UnVQ_4x2_HALF PROC C USES ebx ecx edx esi edi, \
 	\
 	codebook:DWORD, \
 	pointers:DWORD, \
@@ -541,7 +544,7 @@ VQABLOCK_4X4	EQU	1
 	; TS: 0x006B33D8
 	; RA2: 0x007801D8
 	; YR: 0x007C6FC8
-	UnVQ1_C1_4x4 PROC C USES ebx ecx edx esi edi \
+	UnVQ1_C1_4x4 PROC C USES ebx ecx edx esi edi, \
 	\
 	codebook:DWORD, \
 	pointers:DWORD, \
@@ -686,7 +689,7 @@ VQABLOCK_4X4	EQU	1
 	; TS: 0x006B34D4
 	; RA2: 0x007802D4
 	; YR: 0x007C70C4
-	UnVQ1_C1_4x2 PROC C USES ebx ecx edx esi edi \
+	UnVQ1_C1_4x2 PROC C USES ebx ecx edx esi edi, \
 	\
 	codebook:DWORD, \
 	pointers:DWORD, \
@@ -799,7 +802,7 @@ VQABLOCK_4X4	EQU	1
 	; TS: 0x006B3584
 	; RA2: 0x00780384
 	; YR: 0x007C7174
-	UnVQ_4x8 PROC C USES ebx ecx edx esi edi \
+	UnVQ_4x8 PROC C USES ebx ecx edx esi edi, \
 	\
 	codebook:DWORD, \
 	pointers:DWORD, \
@@ -949,7 +952,7 @@ VQABLOCK_4X4	EQU	1
 	; TS: 0x006B367A
 	; RA2: 0x0078047A
 	; YR: 0x007C726A
-	UnVQ_8x4 PROC C USES ebx ecx edx esi edi \
+	UnVQ_8x4 PROC C USES ebx ecx edx esi edi, \
 	\
 	codebook:DWORD, \
 	pointers:DWORD, \

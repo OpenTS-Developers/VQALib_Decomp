@@ -65,7 +65,14 @@ long __cdecl AudioUnzap(void *source, void *dest, long);
 }
 
 extern "C" {
+#if(SOS_LIBRARY_NAMES)
+#define VQA_sosCODECInitStream sosCODECInitStream
+#define VQA_sosCODECDecompressData sosCODECDecompressData
+#define sosCODECInitStream_VQASNJ sosSetIndexAndPredicted
+void __cdecl sosCODECInitStream_VQASNJ(_VQA_SOS_COMPRESS_INFO *, unsigned int idx, unsigned int pred);
+#else
 void __cdecl sosCODECInitStream_VQASNJ(_VQA_SOS_COMPRESS_INFO *, unsigned short idx, unsigned int pred);
+#endif
 void __cdecl VQA_sosCODECInitStream(_VQA_SOS_COMPRESS_INFO *);
 #if(ADPCM_STEREO)
 void __cdecl VQA_sosCODECDecompressData(void *src, void *dst, unsigned short wBitSize,

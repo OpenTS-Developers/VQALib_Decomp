@@ -92,7 +92,7 @@ long VQA_LoadFrame(VQAHandleP *vqap, long flags)
 	unsigned int rc;
 	int          fsize;
 	VQA_H_FUNC   oldhandler;
-	bool         restorehandler;
+	VQABool      restorehandler;
 	long         foffset;
 	long         *foff;
 
@@ -205,7 +205,7 @@ long VQA_LoadFrame(VQAHandleP *vqap, long flags)
 
 	rc = VQA_LoadFrame_Internal(vqap, flags);
 
-	#if(VQALIB_BUILD == VQALIB_BUILD_TS)
+	#if(LOADER_BOOL_FLAGS)
 	if (restorehandler == true) {
 	#else
 	if (restorehandler) {
@@ -228,11 +228,11 @@ long VQA_LoadFrame_Internal(VQAHandleP *vqap, long flags)
 	VQADrawer    *drawer;
 	VQAFrameNode *curframe;
 	ChunkHeader  *chunk;
-	bool         looploaded;
+	VQABool      looploaded;
 	long         rc;
 	long         index;
 
-	#if((VQALIB_BUILD == VQALIB_BUILD_D2K) || (VQALIB_BUILD >= VQALIB_BUILD_RA2))
+	#if((VQALIB_BUILD >= VQALIB_BUILD_D2K103) && !LOADER_BOOL_FLAGS)
 	int  frameloaded;
 	int  skip;
 	#else
@@ -824,7 +824,7 @@ long VQA_MFCIReadData(VQAHandleP *vqap, unsigned long iffsize, long index)
 	data2 = &vqap->MFCInfo.Data2[index];
 	writeindex = data2->WriteIndex;
 
-	#if(VQALIB_BUILD >= VQALIB_BUILD_TS)
+	#if(VQALIB_BUILD >= VQALIB_BUILD_TS108)
 	VQAMFCInfo::DATA2::DATA *const &data = data2->Data;
 	buf = data[writeindex].Buffer;
 	data[writeindex].Size = iffsize;
@@ -894,7 +894,7 @@ long VQA_MSCIReadData(VQAHandleP *vqap, unsigned long iffsize, long index)
 	data2 = &info->Data2[index];
 	writeindex = data2->WriteIndex;
 
-	#if(VQALIB_BUILD >= VQALIB_BUILD_TS)
+	#if(VQALIB_BUILD >= VQALIB_BUILD_TS108)
 	VQAMSCInfo::DATA2::DATA *const &data = data2->Data;
 	buf = data[writeindex].Buffer;
 	data[writeindex].Size = iffsize;
@@ -966,7 +966,7 @@ long VQA_SeekLoop(VQAHandleP *vqap, long framenum, long flags)
 	long         rc;
 	VQAConfig    *config;
 	VQALoopCache *cache;
-	bool         seekfile;
+	VQABool      seekfile;
 	long         *foff;
 
 	rc = VQAERR_NONE;
@@ -1018,7 +1018,7 @@ long VQA_GetPaletteFrameRange(VQAHandleP *vqap, long framenum, long *start, long
 	long                 nextframe;
 	long                 frame;
 	int                  index;
-	bool                 found;
+	VQABool              found;
 	int                  i;
 
 	data = vqap->PaletteInfo.Data;
@@ -1166,7 +1166,7 @@ long VQA_SeekGroup(VQAHandleP *vqap, long framenum, long groupsize, int preloada
 	int          lastgroupnum;
 	VQABool      skipcb;
 	long         sndframe;
-	bool         keepcur;
+	VQABool      keepcur;
 	long         f;
 
 	#if(OLDER_TYPES)
@@ -1667,7 +1667,7 @@ long Load_VQF(VQAHandleP *vqap, unsigned long frame_iffsize, char flags)
 				}
 				break;
 
-			#if(VQALIB_BUILD < VQALIB_BUILD_TS)
+			#if(VQALIB_BUILD < VQALIB_BUILD_TS108)
 			case ID_VPKZ:
 				if (!(flags & VQALOADF_NOPTR)) {
 					if (Load_VPTZ(vqap, iffsize) != VQAERR_NONE) {
@@ -1691,7 +1691,7 @@ long Load_VQF(VQAHandleP *vqap, unsigned long frame_iffsize, char flags)
 				}
 				break;
 
-			#if(VQALIB_BUILD >= VQALIB_BUILD_TS)
+			#if(VQALIB_BUILD >= VQALIB_BUILD_TS108)
 			case ID_VPKZ:
 				if (!(flags & VQALOADF_NOPTR)) {
 					if (Load_VPTZ(vqap, iffsize) != VQAERR_NONE) {
@@ -2164,7 +2164,7 @@ long VQA_MFCIPrepare(VQAHandleP *vqap, unsigned long index)
 
 	config = &vqap->Config;
 
-	#if(VQALIB_BUILD < VQALIB_BUILD_TS)
+	#if(VQALIB_BUILD < VQALIB_BUILD_TS108)
 	count = config->NumFrameBufs;
 	#endif
 
@@ -2173,7 +2173,7 @@ long VQA_MFCIPrepare(VQAHandleP *vqap, unsigned long index)
 
 	chunksize = table[index].Size;
 
-	#if(VQALIB_BUILD < VQALIB_BUILD_TS)
+	#if(VQALIB_BUILD < VQALIB_BUILD_TS108)
 	count = VQA_MFCICalcCount(vqap, table[index].ChunkID, count, table[index].Interval);
 	#else
 	count = VQA_MFCICalcCount(vqap, table[index].ChunkID, config->NumFrameBufs, table[index].Interval);
@@ -2283,7 +2283,7 @@ long VQA_MSCIPrepare(VQAHandleP *vqap, unsigned long index)
 // D2K: 0x004AA860
 long VQA_GetCodebookSize(VQAHandleP *vqap, long framenum)
 {
-	bool                  found;
+	VQABool               found;
 	VQACodebookInfo::DATA *data;
 	int                   count;
 	int                   i;
@@ -2321,7 +2321,7 @@ long VQA_GetCodebookFrameRange(VQAHandleP *vqap, long framenum, long *start, lon
 	long                  nextframe;
 	long                  frame;
 	int                   index;
-	bool                  found;
+	VQABool               found;
 	int                   i;
 
 	data = vqap->CodebookInfo.Data;
@@ -2879,7 +2879,7 @@ long Load_VPTZ(VQAHandleP *vqap, unsigned long iffsize)
 	unsigned long padsize;
 	unsigned long lcwoffset;
 
-	#if(VQALIB_BUILD < VQALIB_BUILD_TS)
+	#if(VQALIB_BUILD < VQALIB_BUILD_TS108)
 	curframe = vqap->Loader.CurFrame;
 	padsize = PADSIZE(iffsize);
 	#else

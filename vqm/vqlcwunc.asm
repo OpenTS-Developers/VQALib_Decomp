@@ -15,6 +15,18 @@
 	.MODEL FLAT, C
 	.CODE
 
+IFDEF ??version
+	LOCALS	??	; TASM only.
+ENDIF
+
+; Dune 2000 1.02 and 1.03 lack the old decoder and save the segment registers.
+IFDEF DUNE_PATCH
+OLDER_LCW	EQU	DUNE_PATCH LE 103
+ELSE
+OLDER_LCW	EQU	0
+ENDIF
+
+IFE	OLDER_LCW
 ; D2K: 0x004B0220
 ; TS: 0x006B4520
 ; RA2: 0x00781320
@@ -154,11 +166,19 @@ OLD_VQA_LCW_Uncompress proc C USES ebx ecx edx esi edi source:DWORD, dest:DWORD,
 
 OLD_VQA_LCW_Uncompress endp
 
+ENDIF
+
+	PUBLIC	VQA_LCW_Uncompress
+
 ; D2K: 0x004B02EB
 ; TS: 0x006B45EB
 ; RA2: 0x007813EB
 ; YR: 0x007C81DB
-VQA_LCW_Uncompress proc C USES ebx ecx edx edi esi source:DWORD, dest:DWORD, _length:DWORD
+IF	OLDER_LCW
+VQA_LCW_Uncompress proc C USES ebx ecx edx es edi ds esi, source:DWORD, dest:DWORD, _length:DWORD
+ELSE
+VQA_LCW_Uncompress proc C USES ebx ecx edx edi esi, source:DWORD, dest:DWORD, _length:DWORD
+ENDIF
 
 	LOCAL a1stdest:DWORD
 	LOCAL maxlen:DWORD

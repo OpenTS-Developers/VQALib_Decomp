@@ -22,15 +22,31 @@ CODE_SILENCE	EQU	3
 MAGICNUMBER	EQU	00000DEAFh
 MAGICNUMBER2	EQU	0BABEBABEh
 
+; Dune 2000 1.02 and 1.03 have the tables first, do not test the arguments for NULL and do not save the flags.
+IFDEF DUNE_PATCH
+OLDER_UNZAP	EQU	DUNE_PATCH LE 103
+ELSE
+OLDER_UNZAP	EQU	0
+ENDIF
+
 _2bitdecode EQU _VQA_2bitdecode
 _4bitdecode EQU _VQA_4bitdecode
+
+IFDEF ??version
+	LOCALS	??	; TASM only.
+ENDIF
+
+IF	OLDER_UNZAP
+_VQA_2bitdecode	DB	-2,-1,0,1
+_VQA_4bitdecode	DB	-9,-8,-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6,8
+ENDIF
 
 	PUBLIC	AudioUnzap
 	; D2K: 0x004B0480
 	; TS: 0x006B4330
 	; RA2: 0x00781130
 	; YR: 0x007C7F20
-	AudioUnzap PROC NEAR USES ebx ecx edx esi edi \
+	AudioUnzap PROC C USES ebx ecx edx esi edi, \
 	\
 	source:DWORD, \
 	dest:DWORD, \
@@ -39,10 +55,13 @@ _4bitdecode EQU _VQA_4bitdecode
 	LOCAL	previous:BYTE
 	LOCAL	incount:DWORD
 
+IFE	OLDER_UNZAP
 	pushfd
 	cld
+ENDIF
 	mov	[incount],0
 
+IFE	OLDER_UNZAP
 	cmp	[source],0
 	je	??fini
 
@@ -52,10 +71,14 @@ _4bitdecode EQU _VQA_4bitdecode
 	cmp	[count],0
 	je	??fini
 
+ENDIF
 	mov	esi,[source]
 	mov	edi,[dest]
 	mov	ecx,[count]
 	mov	dl,080h
+IF	OLDER_UNZAP
+	cld
+ENDIF
 
 ??mainloop:
 	cmp	ecx,0
@@ -278,13 +301,17 @@ _4bitdecode EQU _VQA_4bitdecode
 	jmp	??mainloop
 
 ??fini:
+IFE	OLDER_UNZAP
 	popfd
+ENDIF
 	mov	eax,[incount]
 	ret
 
 	AudioUnzap	ENDP
 
+IFE	OLDER_UNZAP
 _2bitdecode	DB	-2,-1,0,1
 _4bitdecode	DB	-9,-8,-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6,8
+ENDIF
 
 	END

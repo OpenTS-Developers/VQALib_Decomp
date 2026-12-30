@@ -8,6 +8,7 @@
  ******************************************************************************/
 
 #include <string.h>
+#include "vqaplay.hh"
 
 // D2K: 0x004AE8E0
 // TS: 0x006AFDF0
@@ -355,7 +356,8 @@ void __cdecl UnVQ2_C4_4x4(unsigned char *codebook, unsigned char *pointers,
 		switch (command) {
 			case 0x4000:
 				count = (cbindex >> 7 & 0x3e) + 2;
-				codebookpixels = (unsigned short *)(codebook + ((unsigned char *)src)[-2] * 32);
+				codebookindex = ((unsigned char *)src)[-2];
+				codebookpixels = (unsigned short *)(codebook + codebookindex * 32);
 				dstpairs = (unsigned long *)dst;
 
 				for (r = 0; r < 4; r++) {
@@ -394,14 +396,19 @@ void __cdecl UnVQ2_C4_4x4(unsigned char *codebook, unsigned char *pointers,
 
 			case 0x2000:
 				count = (cbindex >> 7 & 0x3e) + 2;
+				#if(SHORT_REPEAT_SETS_INDEX)
+				codebookindex = cbindex & 0xff;
+				#endif
 
 			case 0xa000:
 				if (count == 0) {
 					codebookindex = cbindex;
 					count = *(unsigned char *)src;
 					src = (unsigned short *)((unsigned char *)src + 1);
+				#if(!SHORT_REPEAT_SETS_INDEX)
 				} else {
 					codebookindex = cbindex & 0xff;
+				#endif
 				}
 
 				codebookpixels = (unsigned short *)(codebook + codebookindex * 32);
@@ -436,7 +443,8 @@ void __cdecl UnVQ2_C4_4x4(unsigned char *codebook, unsigned char *pointers,
 				break;
 
 			case 0x6000:
-				codebookpixels = (unsigned short *)(codebook + cbindex * 32);
+				codebookindex = cbindex;
+				codebookpixels = (unsigned short *)(codebook + codebookindex * 32);
 
 				for (r = 0; r < 4; r++) {
 					pixelpair = codebookpixels[0] | ((unsigned long)codebookpixels[1] << 16);
@@ -454,7 +462,8 @@ void __cdecl UnVQ2_C4_4x4(unsigned char *codebook, unsigned char *pointers,
 			case 0xc000:
 				count = *(unsigned char *)src;
 				src = (unsigned short *)((unsigned char *)src + 1);
-				maskedcodebookpixels = (unsigned short *)(codebook + cbindex * 32);
+				codebookindex = cbindex;
+				maskedcodebookpixels = (unsigned short *)(codebook + codebookindex * 32);
 
 				for (r = 0; r < 4; r++) {
 					dstpixels = (unsigned short *)dst;
@@ -482,7 +491,8 @@ void __cdecl UnVQ2_C4_4x4(unsigned char *codebook, unsigned char *pointers,
 				break;
 
 			case 0x8000:
-				maskedcodebookpixels = (unsigned short *)(codebook + cbindex * 32);
+				codebookindex = cbindex;
+				maskedcodebookpixels = (unsigned short *)(codebook + codebookindex * 32);
 
 				for (r = 0; r < 4; r++) {
 					dstpixels = (unsigned short *)dst;
@@ -656,7 +666,8 @@ void __cdecl UnVQ2_C4_4x2(unsigned char *codebook, unsigned char *pointers,
 		switch (command) {
 			case 0x4000:
 				count = (cbindex >> 7 & 0x3e) + 2;
-				codebookpixels = (unsigned short *)(codebook + ((unsigned char *)src)[-2] * 16);
+				codebookindex = ((unsigned char *)src)[-2];
+				codebookpixels = (unsigned short *)(codebook + codebookindex * 16);
 				dstpairs = (unsigned long *)dst;
 
 				for (r = 0; r < 2; r++) {
@@ -695,14 +706,19 @@ void __cdecl UnVQ2_C4_4x2(unsigned char *codebook, unsigned char *pointers,
 
 			case 0x2000:
 				count = (cbindex >> 7 & 0x3e) + 2;
+				#if(SHORT_REPEAT_SETS_INDEX)
+				codebookindex = cbindex & 0xff;
+				#endif
 
 			case 0xa000:
 				if (count == 0) {
 					codebookindex = cbindex;
 					count = *(unsigned char *)src;
 					src = (unsigned short *)((unsigned char *)src + 1);
+				#if(!SHORT_REPEAT_SETS_INDEX)
 				} else {
 					codebookindex = cbindex & 0xff;
+				#endif
 				}
 
 				codebookpixels = (unsigned short *)(codebook + codebookindex * 16);
@@ -737,7 +753,8 @@ void __cdecl UnVQ2_C4_4x2(unsigned char *codebook, unsigned char *pointers,
 				break;
 
 			case 0x6000:
-				codebookpixels = (unsigned short *)(codebook + cbindex * 16);
+				codebookindex = cbindex;
+				codebookpixels = (unsigned short *)(codebook + codebookindex * 16);
 
 				for (r = 0; r < 2; r++) {
 					pixelpair = codebookpixels[0] | ((unsigned long)codebookpixels[1] << 16);
@@ -755,7 +772,8 @@ void __cdecl UnVQ2_C4_4x2(unsigned char *codebook, unsigned char *pointers,
 			case 0xc000:
 				count = *(unsigned char *)src;
 				src = (unsigned short *)((unsigned char *)src + 1);
-				maskedcodebookpixels = (unsigned short *)(codebook + cbindex * 16);
+				codebookindex = cbindex;
+				maskedcodebookpixels = (unsigned short *)(codebook + codebookindex * 16);
 
 				for (r = 0; r < 2; r++) {
 					dstpixels = (unsigned short *)dst;
@@ -783,7 +801,8 @@ void __cdecl UnVQ2_C4_4x2(unsigned char *codebook, unsigned char *pointers,
 				break;
 
 			case 0x8000:
-				maskedcodebookpixels = (unsigned short *)(codebook + cbindex * 16);
+				codebookindex = cbindex;
+				maskedcodebookpixels = (unsigned short *)(codebook + codebookindex * 16);
 
 				for (r = 0; r < 2; r++) {
 					dstpixels = (unsigned short *)dst;

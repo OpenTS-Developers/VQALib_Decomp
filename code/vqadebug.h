@@ -10,7 +10,12 @@
 #ifndef VQADEBUG_H
 #define VQADEBUG_H
 
-#ifdef _DEBUG
+// Tiberian Sun 1.17 and 1.17a print the debug text in the release build too.
+#if defined(_DEBUG) || TS_PATCH == 117
+#define _DEBUG_PRINT
+#endif
+
+#ifdef _DEBUG_PRINT
 extern void __cdecl DebugString(const char *string, ...);
 extern void __cdecl DebugStringNoID(const char *string, ...);
 #else

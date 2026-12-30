@@ -160,7 +160,7 @@ long CopyAudio(VQAHandleP *vqap)
 	VQAConfig *config;
 	VQALoader *loader;
 
-	#if(OLDER_TYPES)
+	#if(OLDER_AUDIO_TYPES)
 	signed long   startblock;
 	signed long   endblock;
 	signed long   len1,len2;
@@ -349,9 +349,9 @@ long __cdecl VQA_AudioFillCallback(VQAHandleP *vqap)
 	long          pos;
 	unsigned long block;
 	long          nblock;
-	bool          usehmi;
+	VQABool       usehmi;
 
-	#if(OLDER_TYPES)
+	#if(OLDER_AUDIO_TYPES)
 	unsigned long npos;
 	#else
 	long          npos;

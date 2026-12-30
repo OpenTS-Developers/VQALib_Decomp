@@ -19,6 +19,12 @@
 #include "ahandle.h"
 #include "vqadebug.h"
 
+// The date in VQA_IDString is the one of this file.
+#ifdef VQA_ID_DATE
+#undef VQA_DATE
+#define VQA_DATE VQA_ID_DATE
+#endif
+
 long VQA_NumFramesWithPalettes(VQAHandleP *vqap);
 
 #if(BETTER_LOOP_CACHING)
@@ -40,7 +46,7 @@ long VQA_Open(char const *filename, VQAConfig *_config, VQAHandle **handle)
 	VQAHeader   *header;
 	ChunkHeader chunk;
 	VQAConfig   *config;
-	bool        done;
+	VQABool     done;
 
 	#if(STORE_FILENAME)
 	int pos;
@@ -687,7 +693,7 @@ long VQA_Play(VQAHandle *vqa, long mode, int flags)
 				}
 				#endif
 
-				#ifdef _DEBUG
+				#ifdef _DEBUG_PRINT
 				DebugString("VQA_Play() - Pausing @ %ld\n", vqabuf->EndTime);
 				#endif
 			}
@@ -735,7 +741,7 @@ long VQA_Play(VQAHandle *vqa, long mode, int flags)
 
 				VQA_SetTimer((VQAHandleP *)vqabuf, ((VQAHandleP *)vqa)->EndTime);
 
-				#ifdef _DEBUG
+				#ifdef _DEBUG_PRINT
 				DebugString("VQA_Play() - Restarting @ %ld\n", VQA_GetTime((VQAHandleP *)vqabuf));
 				#endif
 			}
@@ -756,7 +762,7 @@ long VQA_Play(VQAHandle *vqa, long mode, int flags)
 					if (config->OptionFlags & VQAOPTF_WAITFILL) {
 						if ((rc == VQAERR_NOBUFFER) || (vqabuf->Flags & VQADATF_LDONE)) {
 							if (vqabuf->Flags & VQADATF_AUDIOSYNC) {
-								#ifdef _DEBUG
+								#ifdef _DEBUG_PRINT
 								DebugString("VQA_Play() - Drawer waitfill\n");
 								#endif
 
@@ -768,7 +774,7 @@ long VQA_Play(VQAHandle *vqa, long mode, int flags)
 									vqabuf->Flags |= VQADATF_REFILLED;
 
 									if (config->OptionFlags & VQAOPTF_AUDIO) {
-										#ifdef _DEBUG
+										#ifdef _DEBUG_PRINT
 										DebugString("VQA_Play() - Waitfill StartAudio\n");
 										#endif
 										VQA_StartAudio(vqabuf);
@@ -777,12 +783,12 @@ long VQA_Play(VQAHandle *vqa, long mode, int flags)
 							}
 						} else if (!(vqabuf->Flags & VQADATF_LDONE)) {
 							if (audio->Flags & VQAAUDF_ISSTARVED) {
-								#ifdef _DEBUG
+								#ifdef _DEBUG_PRINT
 								DebugString("VQA_Play() - Loader waitfill\n");
 								#endif
 
 								if (vqabuf->Audio.Flags & VQAAUDF_ISPLAYING) {
-									#ifdef _DEBUG
+									#ifdef _DEBUG_PRINT
 									DebugString("VQA_Play() - Waitfill PauseAudio\n");
 									#endif
 									VQA_PauseAudio(vqabuf);
@@ -932,8 +938,8 @@ long VQA_SeekFrame(VQAHandle *vqa, long framenum, long fromwhere)
 	long     audio_on;
 	#endif
 
-	bool haspal;
-	bool preloadaudio;
+	VQABool haspal;
+	VQABool preloadaudio;
 
 	#if(LOOP_CODEBOOK)
 	VQABool skipcodebook;
@@ -1595,12 +1601,6 @@ long VQA_LargestLoop(VQAHandleP *vqap, long filesize)
 	long                largest;
 	int                 count;
 	int                 i;
-	VQALoopInfo::DATA   *data;
-	int                 start;
-	int                 stop;
-	long                startoffset;
-	long                endoffset;
-	long                size;
 
 	infohdr = &vqap->LoopInfo.Header;
 	largest = 0;
@@ -1608,11 +1608,12 @@ long VQA_LargestLoop(VQAHandleP *vqap, long filesize)
 	count = infohdr->Count;
 
 	for (i = 0; i < count; i++) {
-		data = &vqap->LoopInfo.Data[i];
-		start = data->StartFrame;
-		stop = data->EndFrame;
-
-		size = 0;
+		VQALoopInfo::DATA *data = &vqap->LoopInfo.Data[i];
+		int               start = data->StartFrame;
+		int               stop = data->EndFrame;
+		long              startoffset;
+		long              endoffset;
+		long              size = 0;
 
 		if (stop != vqap->NumFrames - 1) {
 			endoffset = VQAFRAME_OFFSET(vqap->Foff[stop + 1]);
